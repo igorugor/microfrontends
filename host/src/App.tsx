@@ -1,4 +1,4 @@
-import React, { useCallback, useState, type FC } from "react";
+import React, { useCallback, useRef, useState, type FC } from "react";
 import "./App.css";
 
 import { createInstance } from "@module-federation/enhanced/runtime";
@@ -15,29 +15,40 @@ const mf = createInstance({
 });
 
 function App() {
-    const [button, setButton] = useState<FC | null>(null);
+    const [form, setForm] = useState<FC | null>(null);
+    const formRef = useRef(null);
 
-    const handleLoadModule = () => {
-        const RemoteButton = React.lazy(() => mf.loadRemote("mf_remote/Button"));
+    const handleLoadModule = async () => {
+        const RemoteForm = React.lazy(() => mf.loadRemote("mf_remote/Form"));
 
-        setButton(RemoteButton);
+        setForm(RemoteForm);
     };
 
-    const renderButton = useCallback(() => {
-        if (!button) {
+    const renderForm = useCallback(() => {
+        if (!form) {
             return null;
         }
 
-        const Comp = button;
+        const Comp = form;
 
-        return <Comp />;
-    }, [button]);
+        return <Comp ref={formRef} />;
+    }, [form]);
 
     return (
         <div>
-            <button onClick={handleLoadModule}>Load remote</button>
+            {!form && <button onClick={handleLoadModule}>Load remote</button>}
 
-            <React.Suspense fallback="Loading Button">{renderButton()}</React.Suspense>
+            <React.Suspense fallback="Loading Remote ...">{renderForm()}</React.Suspense>
+
+            {form && (
+                <button
+                    onClick={() => {
+                        formRef.current?.submit();
+                    }}
+                >
+                    Submit
+                </button>
+            )}
         </div>
     );
 }

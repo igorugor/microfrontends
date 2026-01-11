@@ -14,7 +14,7 @@ export default defineConfig({
             },
             filename: "remoteEntry.js",
             exposes: {
-                "./Button": "./src/components/Button/Button.tsx",
+                "./Form": "./src/components/Form/Form.tsx",
             },
             shared: {
                 react: {
